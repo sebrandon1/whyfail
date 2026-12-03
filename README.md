@@ -81,6 +81,16 @@ with `--exit-code`; the digest still prints in full.
 - Sippy is used only when it has coverage; for many repos the answer is `not tracked`.
 - The `pr` command depends on the GitHub API through `gh`.
 
+## Cryptography
+
+whyfail has no asymmetric crypto of its own. Outbound HTTPS (GCS, search and
+Sippy) uses the Go standard library defaults, so the client offers the
+`X25519MLKEM768` hybrid (ML-KEM-768 plus X25519) first and negotiates it with
+the OpenShift CI endpoints that support it. SHA-256 is used only for cache
+keys, never for signatures. Nothing in the repo overrides `CurvePreferences`,
+`TLSClientConfig` or `GODEBUG`; `internal/gcs/pqc_test.go` fails if that
+changes or if the toolchain stops negotiating ML-KEM.
+
 ## Development
 
 `make test` is hermetic (unit tests plus recorded Prow fixtures); `make lint` and
